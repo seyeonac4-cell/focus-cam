@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FF5A4E">
+<meta name="description" content="카메라로 자리를 지키는지 기기 안에서만 살펴보고, 자리를 비우면 자동으로 멈춰 주는 순공 타이머. 10분 집중 = 토마토 10개!">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="토마토 순공">
+<title>🍅 토마토 순공</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" href="./assets/favicon.png">
+<link rel="apple-touch-icon" href="./assets/icon-180.png">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-ico" aria-hidden="true">🍅</span>
+      <div class="brand-txt">
+        <h1>토마토 순공</h1>
+        <p>카메라로 지키는 순공 타이머</p>
+      </div>
+    </div>
+    <div class="count-pill" id="topCount" title="모은 토마토" aria-label="모은 토마토">🍅 <b id="tomatoCount">0</b></div>
+  </header>
+
+  <div class="profile-row" role="group" aria-label="공부하는 사람">
+    <button type="button" class="prof-chip" data-profile="yunjin">🌸 윤진</button>
+    <button type="button" class="prof-chip" data-profile="hyeongwon">⭐ 형원</button>
+    <button type="button" class="prof-chip" data-profile="mom">🌿 엄마</button>
+  </div>
+
+  <main id="main">
+
+    <!-- ================= 집중 ================= -->
+    <section class="view active" id="view-focus" aria-label="집중 타이머">
+
+      <section class="card cam-card">
+        <div class="cam-stage cam-off" id="camStage">
+          <video id="camVideo" playsinline muted autoplay aria-label="카메라 미리보기"></video>
+          <div class="cam-placeholder" id="camPlaceholder">
+            <div class="ph-emoji" aria-hidden="true">🍅</div>
+            <p class="ph-title">카메라를 켜면<br>자리를 비울 때 알려 줘요</p>
+            <p class="cam-note" id="camNote" hidden></p>
+          </div>
+          <div class="cam-mask" id="camMask" aria-hidden="true" hidden>🍅</div>
+          <div class="cam-top">
+            <span class="badge engine manual" id="engineBadge">수동 타이머</span>
+            <span class="badge attend" id="attendBadge" hidden>확인 중…</span>
+          </div>
+          <div class="away-count" id="awayCountdown" hidden></div>
+        </div>
+
+        <div class="cam-bar">
+          <button type="button" class="btn soft cam-toggle" id="camToggle">📷 카메라 켜기</button>
+        </div>
+        <div class="mask-row">
+          <span class="mask-label">얼굴 가리기</span>
+          <div class="mask-picker" role="group" aria-label="얼굴 가리기 이모지">
+            <button type="button" class="mask-btn" data-mask="" title="가리기 없음" aria-label="가리기 없음">🚫</button>
+            <button type="button" class="mask-btn" data-mask="🍅" title="토마토" aria-label="토마토 가리기">🍅</button>
+            <button type="button" class="mask-btn" data-mask="🐱" title="고양이" aria-label="고양이 가리기">🐱</button>
+            <button type="button" class="mask-btn" data-mask="🐰" title="토끼" aria-label="토끼 가리기">🐰</button>
+            <button type="button" class="mask-btn" data-mask="🐻" title="곰" aria-label="곰 가리기">🐻</button>
+          </div>
+        </div>
+
+        <p class="privacy-note"><span class="lock" aria-hidden="true">🔒</span><span>카메라 영상은 <b>이 기기 안에서만</b> 살펴보고, 어디에도 저장하거나 보내지 않아요.</span></p>
+      </section>
+
+      <section class="card timer-card">
+        <div class="timer-head">
+          <span class="goal-tag" id="goalTag">10분 열공</span>
+          <div class="clock" id="timerClock">10:00</div>
+          <div class="clock-sub" id="clockSub">남은 시간</div>
+        </div>
+
+        <div class="ring-wrap" id="ringWrap">
+          <svg class="ring" viewBox="0 0 200 200" aria-hidden="true">
+            <defs>
+              <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#FFB547"/>
+                <stop offset="100%" stop-color="#FF4E42"/>
+              </linearGradient>
+            </defs>
+            <circle class="ring-bg" cx="100" cy="100" r="88"></circle>
+            <circle class="ring-fg" id="ringFg" cx="100" cy="100" r="88"></circle>
+          </svg>
+          <div class="grow-stage" id="growStage" data-stage="0" aria-hidden="true">
+            <svg class="tomato-svg" viewBox="0 0 120 120">
+              <ellipse cx="60" cy="106" rx="32" ry="8" fill="#B98560" opacity=".28"></ellipse>
+              <!-- 싹 -->
+              <g class="gs gs-sprout">
+                <path d="M60 104 C60 92 60 84 60 72" fill="none" stroke="#4E9A4B" stroke-width="5" stroke-linecap="round"></path>
+                <path d="M60 86 C48 84 38 76 35 64 C48 64 58 72 60 86 Z" fill="#66C266"></path>
+                <path d="M60 80 C72 78 82 70 85 58 C72 58 62 66 60 80 Z" fill="#4FA85A"></path>
+                <ellipse cx="54" cy="100" rx="11" ry="6" fill="#93623E"></ellipse>
+              </g>
+              <!-- 꽃 -->
+              <g class="gs gs-flower">
+                <g fill="#FF9DBB">
+                  <circle cx="60" cy="48" r="6.5"></circle>
+                  <circle cx="70" cy="54" r="6.5"></circle>
+                  <circle cx="66" cy="66" r="6.5"></circle>
+                  <circle cx="54" cy="66" r="6.5"></circle>
+                  <circle cx="50" cy="54" r="6.5"></circle>
+                </g>
+                <circle cx="60" cy="58" r="5.5" fill="#FFD34D"></circle>
+              </g>
+              <!-- 초록 열매 -->
+              <g class="gs gs-green">
+                <ellipse cx="60" cy="68" rx="24" ry="21" fill="#7CCB5B"></ellipse>
+                <ellipse cx="60" cy="83" rx="18" ry="6" fill="#5DB246" opacity=".6"></ellipse>
+                <path d="M60 48 C54 42 46 39 40 39 C46 45 50 49 54 53 Z" fill="#4FA85A"></path>
+                <path d="M60 48 C66 42 74 39 80 39 C74 45 70 49 66 53 Z" fill="#4FA85A"></path>
+                <ellipse cx="50" cy="60" rx="6" ry="4" fill="#FFFFFF" opacity=".45"></ellipse>
+              </g>
+              <!-- 빨간 토마토 -->
+              <g class="gs gs-red">
+                <ellipse cx="60" cy="68" rx="26" ry="23" fill="#FF5A4E"></ellipse>
+                <ellipse cx="60" cy="84" rx="20" ry="7" fill="#E8433A" opacity=".55"></ellipse>
+                <path d="M60 47 C54 41 46 37 40 37 C46 43 50 48 54 52 Z" fill="#4FA85A"></path>
+                <path d="M60 47 C66 41 74 37 80 37 C74 43 70 48 66 52 Z" fill="#4FA85A"></path>
+                <path d="M60 45 L60 50" fill="none" stroke="#3F8F4C" stroke-width="5" stroke-linecap="round"></path>
+                <ellipse cx="50" cy="59" rx="7" ry="4.5" fill="#FFFFFF" opacity=".45"></ellipse>
+              </g>
+              <!-- 반짝 -->
+              <g class="gs gs-sparkle" fill="#FFC83D">
+                <path d="M24 30 l2.5 5.5 L32 38 l-5.5 2.5 L24 46 l-2.5 -5.5 L16 38 l5.5 -2.5 Z"></path>
+                <path d="M96 22 l2 4.5 L102.5 28 l-4.5 2 L96 34.5 l-2 -4.5 L89.5 28 l4.5 -2 Z"></path>
+                <path d="M100 76 l1.6 3.6 L105 81 l-3.4 1.6 L100 86.2 l-1.6 -3.6 L95 81 l3.4 -1.6 Z"></path>
+              </g>
+            </svg>
+          </div>
+          <div class="ring-pct" id="ringPct">0%</div>
+        </div>
+
+        <div class="banner" id="banner" hidden role="status"></div>
+
+        <div class="field-label">챌린지</div>
+        <div class="chips goal-chips" id="goalChips" role="group" aria-label="챌린지 선택">
+          <button type="button" data-goal="600">10분 열공</button>
+          <button type="button" data-goal="1800">30분 열공</button>
+          <button type="button" data-goal="3600">1시간 열공</button>
+        </div>
+
+        <div class="field-label">과목</div>
+        <div class="chips subj-chips" id="subjectChips" role="group" aria-label="과목 선택">
+          <button type="button" data-subject="국어">국어</button>
+          <button type="button" data-subject="영어">영어</button>
+          <button type="button" data-subject="수학">수학</button>
+          <button type="button" data-subject="독서">독서</button>
+          <button type="button" data-subject="자율">자율</button>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn primary" id="btnMain">▶ 집중 시작</button>
+          <button type="button" class="btn soft" id="btnPause" hidden>⏸ 잠깐 멈춤</button>
+          <button type="button" class="btn ghost" id="btnEnd" hidden>■ 끝내기</button>
+        </div>
+        <p class="today-line" id="todayLine">오늘 0분 집중 · 🍅 0개</p>
+      </section>
+
+      <section class="card noise-card">
+        <div class="card-head"><h2>백색소음</h2><span class="hint">집중을 도와주는 소리</span></div>
+        <div class="chips noise-chips" id="noiseChips" role="group" aria-label="백색소음">
+          <button type="button" data-noise="off">🔇 끄기</button>
+          <button type="button" data-noise="rain">🌧️ 빗소리</button>
+          <button type="button" data-noise="wind">🍃 바람</button>
+          <button type="button" data-noise="tick">⏱️ 틱톡</button>
+        </div>
+      </section>
+    </section>
+
+    <!-- ================= 친구 ================= -->
+    <section class="view" id="view-pets" aria-label="동물 친구">
+      <div class="card pet-hero">
+        <div class="pet-avatar" id="petAvatar" aria-hidden="true">🐰</div>
+        <div class="pet-body">
+          <div class="pet-title"><b id="petName">아기 토끼</b><span class="lv" id="petLevel">Lv.1</span></div>
+          <div class="gauge" role="progressbar" aria-label="성장 게이지"><div class="gauge-fill" id="petGauge" style="width:0%"></div></div>
+          <div class="pet-exp" id="petExp">성장 0 / 3</div>
+          <button type="button" class="btn primary feed-btn" id="feedBtn">🍅 5개 먹이 주기</button>
+        </div>
+      </div>
+
+      <div class="card pet-book">
+        <div class="card-head"><h2>동물 친구 도감</h2><span class="hint" id="petBookHint">10분 집중 = 🍅 10개</span></div>
+        <p class="hint line">토마토를 모아 먹이를 주고, 새 친구도 데려와요. 친구를 누르면 함께 공부해요.</p>
+        <div class="pet-grid" id="petGrid"></div>
+      </div>
+    </section>
+
+    <!-- ================= 기록 ================= -->
+    <section class="view" id="view-log" aria-label="집중 기록">
+      <div class="stat-grid">
+        <div class="card stat"><span class="stat-label">오늘 집중</span><b id="statToday">0분</b></div>
+        <div class="card stat"><span class="stat-label">연속 집중</span><b id="statStreak">0일</b></div>
+        <div class="card stat"><span class="stat-label">모은 토마토</span><b id="statTomato">0개</b></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>최근 35일 집중 달력</h2><span class="hint">색이 진할수록 오래 집중</span></div>
+        <div class="heat-head" id="heatHead"></div>
+        <div class="heatmap" id="heatmap"></div>
+        <div class="heat-legend"><span>적음</span><i class="lv0"></i><i class="lv1"></i><i class="lv2"></i><i class="lv3"></i><i class="lv4"></i><span>많음</span></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>요일별 집중</h2><span class="hint">최근 35일 합계</span></div>
+        <div class="week-bars" id="weekBars"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>세션 기록</h2><span class="hint" id="sessionCount"></span></div>
+        <div class="session-list" id="sessionList"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <nav class="bottom-nav" aria-label="메뉴">
+    <button type="button" class="nav-btn active" data-tab="focus"><span class="nav-ico" aria-hidden="true">🍅</span><span>집중</span></button>
+    <button type="button" class="nav-btn" data-tab="pets"><span class="nav-ico" aria-hidden="true">🐾</span><span>친구</span></button>
+    <button type="button" class="nav-btn" data-tab="log"><span class="nav-ico" aria-hidden="true">📅</span><span>기록</span></button>
+  </nav>
+</div>
+
+<div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+<script src="./app.js"></script>
+</body>
+</html>
